@@ -20,7 +20,7 @@ Aplicativo web de Sudoku: um desafio novo a cada dia, igual para todos os jogado
   - **Remover anotações conflitantes**: Apaga rascunhos da mesma linha, coluna e bloco ao preencher um número.
   - **Destacar números iguais**: Realça células com o mesmo valor da célula selecionada.
 - **Cronômetro e Histórico de Datas**: Acompanhe o tempo de jogo e navegue por partidas de dias anteriores.
-- **Teclado Físico e Virtual**: Suporte a atalhos no teclado (Setas, 1-9, Delete, `N` para rascunho, `Ctrl+Z` ou `U` para desfazer).
+- **Teclado Físico e Virtual**: Suporte a atalhos no teclado (Setas, 1-9, Delete, `Shift` para rascunho, `Ctrl+Z` ou `U` para desfazer).
 
 ---
 
@@ -51,6 +51,9 @@ npm run build
 
 ## Fazer
 
+- controles só com o teclado
+- Manter os valores entre refreshs
+- Mostrar células com o mesmo número que o selecionado
 - **Estatísticas e Sequência**: Registro de dias seguidos jogados, tempo médio e total de jogos concluídos.
 - **Sistema de Dicas**: Dica passo a passo quando o jogador estiver travado.
 - **Mais Temas Visuais**: Suporte a temas alternativos (Sepia, Alto Contraste, Neom).

@@ -25,7 +25,17 @@ export function useSudokuGame(initialDateStr?: string) {
   const [settings, setSettings] = useState<Settings>(() => {
     try {
       const saved = localStorage.getItem(SETTINGS_KEY);
-      return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SETTINGS;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          validateValues: parsed.validateValues ?? DEFAULT_SETTINGS.validateValues,
+          autoFillCandidates: parsed.autoFillCandidates ?? DEFAULT_SETTINGS.autoFillCandidates,
+          autoRemoveCandidates: parsed.autoRemoveCandidates ?? DEFAULT_SETTINGS.autoRemoveCandidates,
+          highlightMatching: parsed.highlightMatching ?? DEFAULT_SETTINGS.highlightMatching,
+          darkMode: parsed.darkMode ?? DEFAULT_SETTINGS.darkMode,
+        };
+      }
+      return DEFAULT_SETTINGS;
     } catch {
       return DEFAULT_SETTINGS;
     }

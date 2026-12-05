@@ -3,6 +3,7 @@ import { useSudokuGame } from './hooks/useSudokuGame';
 import { Header } from './components/Header';
 import { DigitCounters } from './components/DigitCounters';
 import { SudokuGrid } from './components/SudokuGrid';
+import { DraftModeToggle } from './components/DraftModeToggle';
 import { Controls } from './components/Controls';
 import { SettingsModal } from './components/SettingsModal';
 import { VictoryModal } from './components/VictoryModal';
@@ -33,9 +34,20 @@ export function App() {
     resetGame,
   } = useSudokuGame();
 
+  const [activeDigit, setActiveDigit] = useState<number | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isVictoryOpen, setIsVictoryOpen] = useState(false);
+
+  // Update active digit whenever selected cell changes
+  useEffect(() => {
+    if (selectedCell) {
+      const val = board[selectedCell[0]][selectedCell[1]];
+      if (val > 0) {
+        setActiveDigit(val);
+      }
+    }
+  }, [selectedCell, board]);
 
   // Show victory modal when game is completed
   useEffect(() => {
@@ -47,20 +59,44 @@ export function App() {
   // Handle cell click selection
   const handleSelectCell = (row: number, col: number) => {
     setSelectedCell([row, col]);
+    const val = board[row][col];
+    if (val > 0) {
+      setActiveDigit(val);
+    }
+  };
+
+  const handleSetNumber = (digit: number) => {
+    setActiveDigit(digit);
+    setNumber(digit);
+  };
+
+  const handleSelectDigitFromCounter = (digit: number) => {
+    setActiveDigit(digit);
+    if (selectedCell) {
+      setNumber(digit);
+    }
   };
 
   // Keyboard navigation & input listeners
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      // Ignore keyboard if modals are open
-      if (isSettingsOpen || isDatePickerOpen) return;
+      // Ignore keyboard if modals are open or user typing in an input
+      if (
+        isSettingsOpen ||
+        isDatePickerOpen ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
 
       if (e.key >= '1' && e.key <= '9') {
         const digit = parseInt(e.key, 10);
-        setNumber(digit);
+        handleSetNumber(digit);
       } else if (e.key === 'Backspace' || e.key === 'Delete') {
         clearCell();
-      } else if (e.key === 'n' || e.key === 'N') {
+      } else if (e.key === 'Shift') {
+        e.preventDefault();
         setIsNotesMode((prev) => !prev);
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
@@ -79,17 +115,19 @@ export function App() {
         if (e.key === 'ArrowLeft') c = Math.max(0, c - 1);
         if (e.key === 'ArrowRight') c = Math.min(8, c + 1);
         setSelectedCell([r, c]);
+        const nextVal = board[r][c];
+        if (nextVal > 0) setActiveDigit(nextVal);
       }
     },
     [
       isSettingsOpen,
       isDatePickerOpen,
-      setNumber,
       clearCell,
       setIsNotesMode,
       undo,
       selectedCell,
       setSelectedCell,
+      board,
     ]
   );
 
@@ -98,7 +136,9 @@ export function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  const selectedDigit = selectedCell ? board[selectedCell[0]][selectedCell[1]] : null;
+  const selectedCellValue = selectedCell ? board[selectedCell[0]][selectedCell[1]] : null;
+  const currentHighlightDigit =
+    selectedCellValue && selectedCellValue > 0 ? selectedCellValue : activeDigit;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between pb-6 font-sans select-none">
@@ -117,8 +157,8 @@ export function App() {
         {/* Digit Counters Bar */}
         <DigitCounters
           statuses={digitStatuses}
-          selectedDigit={selectedDigit && selectedDigit > 0 ? selectedDigit : null}
-          onSelectDigit={(digit) => setNumber(digit)}
+          selectedDigit={currentHighlightDigit}
+          onSelectDigit={handleSelectDigitFromCounter}
         />
 
         {/* Sudoku Grid */}
@@ -127,9 +167,16 @@ export function App() {
           initialBoard={dailyData.initialBoard}
           candidates={candidates}
           selectedCell={selectedCell}
+          activeDigit={currentHighlightDigit}
           errors={errors}
           settings={settings}
           onSelectCell={handleSelectCell}
+        />
+
+        {/* Draft Mode Toggle Card */}
+        <DraftModeToggle
+          isNotesMode={isNotesMode}
+          onToggle={() => setIsNotesMode((prev) => !prev)}
         />
 
         {/* Game Controls */}
@@ -139,14 +186,14 @@ export function App() {
           onToggleNotes={() => setIsNotesMode((prev) => !prev)}
           onUndo={undo}
           onClear={clearCell}
-          onSetNumber={setNumber}
+          onSetNumber={handleSetNumber}
           onAutoCandidates={fillAllCandidates}
         />
       </div>
 
       {/* Footer copyright / info */}
       <footer className="text-center text-xs text-slate-500 mt-4 px-4">
-        Sudoku Diário • Um novo desafio a cada dia
+        Sudoku Diário • Pressione <kbd className="px-1 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-mono text-indigo-300">Shift</kbd> para alternar o modo Rascunho
       </footer>
 
       {/* Modals */}

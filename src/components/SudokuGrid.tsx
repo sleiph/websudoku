@@ -6,6 +6,7 @@ interface SudokuGridProps {
   initialBoard: number[][];
   candidates: number[][][];
   selectedCell: [number, number] | null;
+  activeDigit?: number | null;
   errors: boolean[][];
   settings: Settings;
   onSelectCell: (row: number, col: number) => void;
@@ -16,11 +17,15 @@ export const SudokuGrid: React.FC<SudokuGridProps> = ({
   initialBoard,
   candidates,
   selectedCell,
+  activeDigit,
   errors,
   settings,
   onSelectCell,
 }) => {
-  const selectedValue = selectedCell ? board[selectedCell[0]][selectedCell[1]] : 0;
+  // Value of the currently selected cell
+  const selectedCellValue = selectedCell ? board[selectedCell[0]][selectedCell[1]] : 0;
+  // Target digit to highlight across the board
+  const targetDigit = selectedCellValue > 0 ? selectedCellValue : activeDigit || 0;
 
   return (
     <div className="w-full max-w-xl mx-auto px-4 my-2">
@@ -41,40 +46,51 @@ export const SudokuGrid: React.FC<SudokuGridProps> = ({
 
               const isSameGroup = selectedCell && (isSameRow || isSameCol || isSameBox);
 
-              // Check if matching selected value
+              // Check if cell value matches the target digit
               const isMatchingValue =
-                settings.highlightMatching &&
-                selectedValue > 0 &&
-                val === selectedValue;
+                settings.highlightMatching !== false &&
+                targetDigit > 0 &&
+                val === targetDigit &&
+                !isSelected;
 
               const isError = errors[r][c];
               const cellCandidates = candidates[r][c] || [];
 
               // Borders for 3x3 blocks
-              const borderRight = (c + 1) % 3 === 0 && c !== 8 ? 'border-r-2 border-r-slate-600' : 'border-r border-r-slate-800/80';
-              const borderBottom = (r + 1) % 3 === 0 && r !== 8 ? 'border-b-2 border-b-slate-600' : 'border-b border-b-slate-800/80';
+              const borderRight =
+                (c + 1) % 3 === 0 && c !== 8
+                  ? 'border-r-2 border-r-slate-600'
+                  : 'border-r border-r-slate-800/80';
+              const borderBottom =
+                (r + 1) % 3 === 0 && r !== 8
+                  ? 'border-b-2 border-b-slate-600'
+                  : 'border-b border-b-slate-800/80';
 
-              // Background styling
+              // Background & Ring styling
               let bgClass = 'bg-slate-900';
               if (isSelected) {
-                bgClass = 'bg-indigo-600 text-white font-extrabold shadow-inner ring-2 ring-indigo-400 z-10';
+                bgClass =
+                  'bg-indigo-600 text-white font-extrabold shadow-xl ring-4 ring-indigo-400 z-30 scale-[1.03]';
               } else if (isError) {
-                bgClass = 'bg-rose-950/60 text-rose-300 font-bold border-rose-500/50';
+                bgClass = 'bg-rose-950/70 text-rose-300 font-bold border-rose-500/60 z-10';
               } else if (isMatchingValue) {
-                bgClass = 'bg-indigo-900/60 text-indigo-200 font-bold ring-1 ring-indigo-500/40';
+                bgClass =
+                  'bg-indigo-500/90 text-white font-black ring-4 ring-indigo-300 shadow-xl z-20 scale-[1.03]';
               } else if (isSameGroup) {
-                bgClass = 'bg-slate-800/70';
+                bgClass = 'bg-slate-800/80';
               }
 
-              // Text color
+              // Text color styling
               let textClass = 'text-slate-100';
               if (isInitial) {
-                textClass = isSelected ? 'text-white' : 'text-slate-100 font-black';
+                textClass = isSelected || isMatchingValue
+                  ? 'text-white font-black'
+                  : 'text-slate-100 font-black';
               } else if (val !== 0) {
                 textClass = isError
                   ? 'text-rose-400 font-bold'
-                  : isSelected
-                  ? 'text-white font-bold'
+                  : isSelected || isMatchingValue
+                  ? 'text-white font-black'
                   : 'text-indigo-400 font-semibold';
               }
 
@@ -91,14 +107,31 @@ export const SudokuGrid: React.FC<SudokuGridProps> = ({
                   ) : (
                     // 3x3 candidate notes grid
                     <div className="grid grid-cols-3 grid-rows-3 w-full h-full p-0.5 pointer-events-none">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-                        <div
-                          key={num}
-                          className="flex items-center justify-center text-[9px] sm:text-[11px] leading-none font-medium text-slate-400"
-                        >
-                          {cellCandidates.includes(num) ? num : ''}
-                        </div>
-                      ))}
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+                        const hasCandidate = cellCandidates.includes(num);
+                        const isMatchingCandidate =
+                          settings.highlightMatching !== false &&
+                          targetDigit > 0 &&
+                          num === targetDigit &&
+                          hasCandidate;
+
+                        return (
+                          <div
+                            key={num}
+                            className="flex items-center justify-center text-[9px] sm:text-[11px] leading-none font-medium"
+                          >
+                            {hasCandidate ? (
+                              isMatchingCandidate ? (
+                                <span className="bg-amber-400 text-slate-950 font-black rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-md">
+                                  {num}
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">{num}</span>
+                              )
+                            ) : null}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
