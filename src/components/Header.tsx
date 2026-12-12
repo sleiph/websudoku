@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Settings as SettingsIcon, RotateCcw, Clock, Sparkles } from 'lucide-react';
+import { Calendar, Settings as SettingsIcon, RotateCcw, Clock, GridLines } from 'lucide-react';
 import { Difficulty } from '../utils/sudoku';
 
 interface HeaderProps {
@@ -53,10 +53,10 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="w-full max-w-xl mx-auto px-4 pt-4 pb-2">
       {/* Top Bar */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between my-2 mb-3">
         <div className="flex items-center gap-2">
           <div className="p-2 bg-indigo-600/30 text-indigo-400 rounded-xl border border-indigo-500/20">
-            <Sparkles className="w-6 h-6" />
+            <GridLines className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">

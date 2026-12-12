@@ -28,8 +28,8 @@ export const SudokuGrid: React.FC<SudokuGridProps> = ({
   const targetDigit = selectedCellValue > 0 ? selectedCellValue : activeDigit || 0;
 
   return (
-    <div className="w-full max-w-xl mx-auto px-4 my-2">
-      <div className="aspect-square w-full max-w-[480px] mx-auto bg-slate-900 rounded-2xl p-1.5 sm:p-2 border-2 border-slate-700/80 shadow-2xl overflow-hidden select-none">
+    <div className="w-full max-w-xl mx-auto px-4">
+      <div className="aspect-square w-full mx-auto bg-slate-900 rounded-2xl p-1.5 sm:p-2 border-2 border-slate-700/80 shadow-2xl overflow-hidden select-none">
         <div className="grid grid-cols-9 grid-rows-9 h-full w-full bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
           {board.map((row, r) =>
             row.map((val, c) => {

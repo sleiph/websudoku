@@ -52,12 +52,10 @@ npm run build
 ## Fazer
 
 - Destacar células com o mesmo dígito que o selecionado
-- Manter os valores entre refreshs
 - **Estatísticas e Sequência**: Registro de dias seguidos jogados, tempo médio e total de jogos concluídos.
 - **Sistema de Dicas**: Dica passo a passo quando o jogador estiver travado.
 - **Mais Temas Visuais**: Suporte a temas alternativos (Sepia, Alto Contraste, Neom).
 - **Conquistas**: Medalhas ao completar desafios sem usar erros ou por bater recordes de tempo.
-- distribuir melhor esse tabuleiro
 - trocar essa cor indigo
 - tirar esse ícone de IA
 - favicon da página

@@ -141,7 +141,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between py-2 sm:py-4 font-sans select-none">
-      <div className="w-full max-w-xl mx-auto flex flex-col justify-between flex-1 gap-2 sm:gap-4">
+      <div className="w-full max-w-xl mx-auto flex flex-col justify-between flex-1 gap-2 sm:gap-3">
         {/* Header */}
         <Header
           dateStr={dateStr}
