@@ -1,9 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSudokuGame } from './hooks/useSudokuGame';
 import { Header } from './components/Header';
-import { DigitCounters } from './components/DigitCounters';
 import { SudokuGrid } from './components/SudokuGrid';
-import { DraftModeToggle } from './components/DraftModeToggle';
 import { Controls } from './components/Controls';
 import { SettingsModal } from './components/SettingsModal';
 import { VictoryModal } from './components/VictoryModal';
@@ -43,9 +41,9 @@ export function App() {
   useEffect(() => {
     if (selectedCell) {
       const val = board[selectedCell[0]][selectedCell[1]];
-      if (val > 0) {
-        setActiveDigit(val);
-      }
+      setActiveDigit(val > 0 ? val : null);
+    } else {
+      setActiveDigit(null);
     }
   }, [selectedCell, board]);
 
@@ -61,9 +59,7 @@ export function App() {
     (row: number, col: number) => {
       setSelectedCell([row, col]);
       const val = board[row][col];
-      if (val > 0) {
-        setActiveDigit(val);
-      }
+      setActiveDigit(val > 0 ? val : null);
     },
     [board, setSelectedCell]
   );
@@ -74,16 +70,6 @@ export function App() {
       setNumber(digit);
     },
     [setNumber]
-  );
-
-  const handleSelectDigitFromCounter = useCallback(
-    (digit: number) => {
-      setActiveDigit(digit);
-      if (selectedCell) {
-        setNumber(digit);
-      }
-    },
-    [selectedCell, setNumber]
   );
 
   // Keyboard navigation & input listeners
@@ -125,7 +111,7 @@ export function App() {
         if (e.key === 'ArrowRight') c = Math.min(8, c + 1);
         setSelectedCell([r, c]);
         const nextVal = board[r][c];
-        if (nextVal > 0) setActiveDigit(nextVal);
+        setActiveDigit(nextVal > 0 ? nextVal : null);
       }
     },
     [
@@ -151,8 +137,8 @@ export function App() {
     selectedCellValue && selectedCellValue > 0 ? selectedCellValue : activeDigit;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between pb-6 font-sans select-none">
-      <div>
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between py-2 sm:py-4 font-sans select-none">
+      <div className="w-full max-w-xl mx-auto flex flex-col justify-between flex-1 gap-2 sm:gap-4">
         {/* Header */}
         <Header
           dateStr={dateStr}
@@ -162,13 +148,6 @@ export function App() {
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenDatePicker={() => setIsDatePickerOpen(true)}
           onReset={resetGame}
-        />
-
-        {/* Digit Counters Bar */}
-        <DigitCounters
-          statuses={digitStatuses}
-          selectedDigit={currentHighlightDigit}
-          onSelectDigit={handleSelectDigitFromCounter}
         />
 
         {/* Sudoku Grid */}
@@ -183,13 +162,7 @@ export function App() {
           onSelectCell={handleSelectCell}
         />
 
-        {/* Draft Mode Toggle Card */}
-        <DraftModeToggle
-          isNotesMode={isNotesMode}
-          onToggle={() => setIsNotesMode((prev) => !prev)}
-        />
-
-        {/* Game Controls */}
+        {/* Game Controls & Keypad */}
         <Controls
           isNotesMode={isNotesMode}
           canUndo={history.length > 0 && !isCompleted}
@@ -198,13 +171,10 @@ export function App() {
           onClear={clearCell}
           onSetNumber={handleSetNumber}
           onAutoCandidates={fillAllCandidates}
+          digitStatuses={digitStatuses}
+          selectedDigit={currentHighlightDigit}
         />
       </div>
-
-      {/* Footer copyright / info */}
-      <footer className="text-center text-xs text-slate-500 mt-4 px-4">
-        Sudoku Diário • Pressione <kbd className="px-1 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-mono text-indigo-300">Shift</kbd> para alternar o modo Rascunho
-      </footer>
 
       {/* Modals */}
       <SettingsModal

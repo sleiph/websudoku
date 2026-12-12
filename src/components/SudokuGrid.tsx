@@ -75,21 +75,23 @@ export const SudokuGrid: React.FC<SudokuGridProps> = ({
                 bgClass = 'bg-rose-950/70 text-rose-300 font-bold border-rose-500/60 z-10';
               } else if (isMatchingValue) {
                 bgClass =
-                  'bg-indigo-500/90 text-white font-black ring-4 ring-indigo-300 shadow-xl z-20 scale-[1.03]';
+                  'bg-indigo-950/90 text-amber-300 border-2 border-amber-400 font-black shadow-xl shadow-amber-500/20 z-20 scale-[1.03]';
               } else if (isSameGroup) {
                 bgClass = 'bg-slate-800/80';
               }
 
               // Text color styling
               let textClass = 'text-slate-100';
-              if (isInitial) {
-                textClass = isSelected || isMatchingValue
+              if (isMatchingValue) {
+                textClass = 'text-amber-300 font-black';
+              } else if (isInitial) {
+                textClass = isSelected
                   ? 'text-white font-black'
                   : 'text-slate-100 font-black';
               } else if (val !== 0) {
                 textClass = isError
                   ? 'text-rose-400 font-bold'
-                  : isSelected || isMatchingValue
+                  : isSelected
                   ? 'text-white font-black'
                   : 'text-indigo-400 font-semibold';
               }

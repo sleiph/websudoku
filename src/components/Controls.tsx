@@ -1,5 +1,6 @@
 import React from 'react';
-import { Undo2, Eraser, Edit3, Wand2 } from 'lucide-react';
+import { Undo2, Eraser, Edit3, Wand2, Check } from 'lucide-react';
+import { DigitStatus } from '../types/game';
 
 interface ControlsProps {
   isNotesMode: boolean;
@@ -9,6 +10,8 @@ interface ControlsProps {
   onClear: () => void;
   onSetNumber: (digit: number) => void;
   onAutoCandidates: () => void;
+  digitStatuses: DigitStatus[];
+  selectedDigit?: number | null;
 }
 
 export const Controls: React.FC<ControlsProps> = ({
@@ -19,6 +22,8 @@ export const Controls: React.FC<ControlsProps> = ({
   onClear,
   onSetNumber,
   onAutoCandidates,
+  digitStatuses,
+  selectedDigit,
 }) => {
   return (
     <div className="w-full max-w-xl mx-auto px-4 my-2 flex flex-col gap-3">
@@ -76,17 +81,38 @@ export const Controls: React.FC<ControlsProps> = ({
         </button>
       </div>
 
-      {/* Number Keypad 1-9 */}
+      {/* Number Keypad 1-9 with digit statuses */}
       <div className="grid grid-cols-9 gap-1 sm:gap-1.5">
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => (
-          <button
-            key={digit}
-            onClick={() => onSetNumber(digit)}
-            className="flex items-center justify-center h-12 sm:h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 border border-slate-700/80 text-white font-bold text-xl sm:text-2xl shadow-md transition-all active:scale-95"
-          >
-            {digit}
-          </button>
-        ))}
+        {digitStatuses.map(({ digit, count, isComplete, isCorrectComplete }) => {
+          const isFinished = isComplete || isCorrectComplete;
+          const isSelected = selectedDigit === digit;
+
+          return (
+            <button
+              key={digit}
+              onClick={() => onSetNumber(digit)}
+              className={`flex flex-col items-center justify-center h-13 sm:h-15 rounded-xl border transition-all active:scale-95 shadow-md ${
+                isFinished
+                  ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/50'
+                  : isSelected
+                  ? 'bg-indigo-600 border-indigo-400 text-white ring-2 ring-indigo-400/50 shadow-indigo-600/30'
+                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700/80 text-white'
+              }`}
+            >
+              <div className="flex items-center gap-0.5 font-bold text-lg sm:text-2xl leading-none">
+                <span>{digit}</span>
+                {isFinished && <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400 stroke-[3]" />}
+              </div>
+              <span
+                className={`text-[9px] sm:text-[10px] font-mono font-medium leading-none mt-0.5 ${
+                  isFinished ? 'text-emerald-400 font-semibold' : isSelected ? 'text-indigo-200' : 'text-slate-400'
+                }`}
+              >
+                {count}/9
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
