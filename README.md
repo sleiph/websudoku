@@ -57,7 +57,6 @@ npm run build
 - **Sistema de Dicas**: Dica passo a passo quando o jogador estiver travado.
 - **Mais Temas Visuais**: Suporte a temas alternativos (Sepia, Alto Contraste, Neom).
 - **Conquistas**: Medalhas ao completar desafios sem usar erros ou por bater recordes de tempo.
-- Só marcar no count de digitos (?/9) os valores preenchidos certo
 - distribuir melhor esse tabuleiro
 - trocar essa cor indigo
 - tirar esse ícone de IA

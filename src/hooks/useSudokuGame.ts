@@ -274,13 +274,11 @@ export function useSudokuGame(initialDateStr?: string) {
   const digitStatuses = useMemo<DigitStatus[]>(() => {
     return Array.from({ length: 9 }, (_, idx) => {
       const digit = idx + 1;
-      let count = 0;
       let correctCount = 0;
 
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
           if (board[r][c] === digit) {
-            count++;
             if (board[r][c] === dailyData.solution[r][c]) {
               correctCount++;
             }
@@ -290,8 +288,8 @@ export function useSudokuGame(initialDateStr?: string) {
 
       return {
         digit,
-        count,
-        isComplete: count >= 9,
+        count: correctCount,
+        isComplete: correctCount === 9,
         isCorrectComplete: correctCount === 9,
       };
     });
