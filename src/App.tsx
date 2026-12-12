@@ -93,6 +93,8 @@ export function App() {
       } else if (e.key === 'Shift') {
         e.preventDefault();
         setIsNotesMode((prev) => !prev);
+      } else if (!e.ctrlKey && !e.metaKey && (e.key === 'a' || e.key === 'A')) {
+        fillAllCandidates();
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
         undo();
@@ -120,6 +122,7 @@ export function App() {
       handleSetNumber,
       clearCell,
       setIsNotesMode,
+      fillAllCandidates,
       undo,
       selectedCell,
       setSelectedCell,

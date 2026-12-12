@@ -61,4 +61,3 @@ npm run build
 - trocar essa cor indigo
 - tirar esse ícone de IA
 - favicon da página
-- atalho pra anotar tudo???

@@ -40,6 +40,7 @@ export const Controls: React.FC<ControlsProps> = ({
         >
           <Undo2 className="w-5 h-5 mb-1" />
           <span>Desfazer</span>
+          <span className="mt-1 text-[9px] font-mono text-slate-400">Ctrl+Z / U</span>
         </button>
 
         <button
@@ -48,6 +49,7 @@ export const Controls: React.FC<ControlsProps> = ({
         >
           <Eraser className="w-5 h-5 mb-1 text-rose-400" />
           <span>Apagar</span>
+          <span className="mt-1 text-[9px] font-mono text-slate-400">Del / ⌫</span>
         </button>
 
         <button
@@ -69,6 +71,9 @@ export const Controls: React.FC<ControlsProps> = ({
               {isNotesMode ? 'ON' : 'OFF'}
             </span>
           </span>
+          <span className={`mt-1 text-[9px] font-mono ${isNotesMode ? 'text-indigo-100/80' : 'text-slate-400'}`}>
+            Shift
+          </span>
         </button>
 
         <button
@@ -78,6 +83,7 @@ export const Controls: React.FC<ControlsProps> = ({
         >
           <Wand2 className="w-5 h-5 mb-1 text-amber-400" />
           <span>Anotar Tudo</span>
+          <span className="mt-1 text-[9px] font-mono text-slate-400">A</span>
         </button>
       </div>
 
@@ -91,6 +97,8 @@ export const Controls: React.FC<ControlsProps> = ({
             <button
               key={digit}
               onClick={() => onSetNumber(digit)}
+              title={`Preencher com ${digit} (atalho: ${digit})`}
+              aria-label={`Preencher com ${digit} (atalho: ${digit})`}
               className={`flex flex-col items-center justify-center h-13 sm:h-15 rounded-xl border transition-all active:scale-95 shadow-md ${
                 isFinished
                   ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/50'
