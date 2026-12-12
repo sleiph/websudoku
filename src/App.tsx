@@ -57,25 +57,34 @@ export function App() {
   }, [isCompleted]);
 
   // Handle cell click selection
-  const handleSelectCell = (row: number, col: number) => {
-    setSelectedCell([row, col]);
-    const val = board[row][col];
-    if (val > 0) {
-      setActiveDigit(val);
-    }
-  };
+  const handleSelectCell = useCallback(
+    (row: number, col: number) => {
+      setSelectedCell([row, col]);
+      const val = board[row][col];
+      if (val > 0) {
+        setActiveDigit(val);
+      }
+    },
+    [board, setSelectedCell]
+  );
 
-  const handleSetNumber = (digit: number) => {
-    setActiveDigit(digit);
-    setNumber(digit);
-  };
-
-  const handleSelectDigitFromCounter = (digit: number) => {
-    setActiveDigit(digit);
-    if (selectedCell) {
+  const handleSetNumber = useCallback(
+    (digit: number) => {
+      setActiveDigit(digit);
       setNumber(digit);
-    }
-  };
+    },
+    [setNumber]
+  );
+
+  const handleSelectDigitFromCounter = useCallback(
+    (digit: number) => {
+      setActiveDigit(digit);
+      if (selectedCell) {
+        setNumber(digit);
+      }
+    },
+    [selectedCell, setNumber]
+  );
 
   // Keyboard navigation & input listeners
   const handleKeyDown = useCallback(
@@ -122,6 +131,7 @@ export function App() {
     [
       isSettingsOpen,
       isDatePickerOpen,
+      handleSetNumber,
       clearCell,
       setIsNotesMode,
       undo,

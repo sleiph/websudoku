@@ -51,7 +51,6 @@ npm run build
 
 ## Fazer
 
-- controles só com o teclado
 - Manter os valores entre refreshs
 - Mostrar células com o mesmo número que o selecionado
 - **Estatísticas e Sequência**: Registro de dias seguidos jogados, tempo médio e total de jogos concluídos.
