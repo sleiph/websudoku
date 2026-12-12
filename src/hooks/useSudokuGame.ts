@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   generateDailySudoku,
   calculateCandidates,
@@ -40,6 +40,7 @@ export function useSudokuGame(initialDateStr?: string) {
       return DEFAULT_SETTINGS;
     }
   });
+  const previousAutoFillCandidates = useRef(settings.autoFillCandidates);
 
   // State
   const [board, setBoard] = useState<number[][]>(() =>
@@ -53,6 +54,7 @@ export function useSudokuGame(initialDateStr?: string) {
   const [timerSeconds, setTimerSeconds] = useState<number>(0);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [history, setHistory] = useState<Array<{ board: number[][]; candidates: number[][][] }>>([]);
+  const [loadedDateStr, setLoadedDateStr] = useState<string | null>(null);
 
   // Save settings on change
   useEffect(() => {
@@ -100,10 +102,15 @@ export function useSudokuGame(initialDateStr?: string) {
         setCandidates(calculateCandidates(newBoard));
       }
     }
+
+    setLoadedDateStr(dateStr);
   }, [dateStr]);
 
   // Save game state to localStorage on board/candidates/timer change
   useEffect(() => {
+    // Wait until the current day's saved state has been loaded before writing.
+    if (loadedDateStr !== dateStr) return;
+
     const stateKey = `websudoku_state_${dateStr}`;
     const payload: SavedGameState = {
       dateStr,
@@ -117,7 +124,7 @@ export function useSudokuGame(initialDateStr?: string) {
     } catch {
       // ignore
     }
-  }, [dateStr, board, candidates, isCompleted, timerSeconds]);
+  }, [dateStr, loadedDateStr, board, candidates, isCompleted, timerSeconds]);
 
   // Timer interval
   useEffect(() => {
@@ -130,7 +137,10 @@ export function useSudokuGame(initialDateStr?: string) {
 
   // Auto-fill candidates if setting is toggled on
   useEffect(() => {
-    if (settings.autoFillCandidates && !isCompleted) {
+    const wasEnabled = previousAutoFillCandidates.current;
+    previousAutoFillCandidates.current = settings.autoFillCandidates;
+
+    if (!wasEnabled && settings.autoFillCandidates && !isCompleted) {
       setCandidates(calculateCandidates(board));
     }
   }, [settings.autoFillCandidates]);
